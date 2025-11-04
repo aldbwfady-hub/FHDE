@@ -999,13 +999,15 @@ const SummarizerPage = () => {
     
             let summaryText: string | null = null;
             try {
-                let jsonStr = response.text.trim();
+                let jsonStr = (response.text ?? '').trim();
                 // The Gemini API with responseSchema should return valid JSON,
                 // but this handling is kept as a robust fallback.
-                if (jsonStr.startsWith('```json')) {
-                    jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                } else if (jsonStr.startsWith('```')) {
-                    jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                if (jsonStr.startsWith('```')) {
+                    const firstBrace = jsonStr.indexOf('{');
+                    const lastBrace = jsonStr.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace > firstBrace) {
+                        jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                    }
                 }
                 const parsedJson = JSON.parse(jsonStr);
 
@@ -1013,11 +1015,12 @@ const SummarizerPage = () => {
                     summaryText = parsedJson.summary;
                 }
             } catch (e) {
-                console.warn("Could not parse JSON response from summarizer, falling back to plain text.", response.text);
-                if (response.text && response.text.trim().length > 0) {
+                const responseText = response.text;
+                console.warn("Could not parse JSON response from summarizer, falling back to plain text.", responseText);
+                if (responseText && responseText.trim().length > 0) {
                     // Check if the plain text is not a JSON string before assigning
-                    if (!response.text.trim().startsWith('{')) {
-                       summaryText = response.text;
+                    if (!responseText.trim().startsWith('{')) {
+                       summaryText = responseText;
                     }
                 }
             }
@@ -1092,11 +1095,13 @@ const SummarizerPage = () => {
 
             let parsedJson;
             try {
-                let jsonStr = response.text.trim();
-                if (jsonStr.startsWith('```json')) {
-                    jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                } else if (jsonStr.startsWith('```')) {
-                    jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                let jsonStr = (response.text ?? '').trim();
+                if (jsonStr.startsWith('```')) {
+                    const firstBrace = jsonStr.indexOf('{');
+                    const lastBrace = jsonStr.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace > firstBrace) {
+                        jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                    }
                 }
                 parsedJson = JSON.parse(jsonStr);
             } catch (e) {
@@ -1137,7 +1142,7 @@ const SummarizerPage = () => {
                 contents: [{ parts: [{ text: promptText }] }],
             });
 
-            setExamples(response.text);
+            setExamples(response.text ?? null);
         } catch (err) {
             console.error("Error generating examples:", err);
             setResult(prev => ({ ...prev, error: 'عذراً، حدث خطأ أثناء إنشاء الأمثلة.' }));
@@ -1888,11 +1893,13 @@ const QuizBuilderPage = () => {
 
             let parsedJson;
             try {
-                 let jsonStr = response.text.trim();
-                if (jsonStr.startsWith('```json')) {
-                    jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                } else if (jsonStr.startsWith('```')) {
-                    jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                 let jsonStr = (response.text ?? '').trim();
+                if (jsonStr.startsWith('```')) {
+                    const firstBrace = jsonStr.indexOf('{');
+                    const lastBrace = jsonStr.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace > firstBrace) {
+                        jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                    }
                 }
                 parsedJson = JSON.parse(jsonStr);
             } catch(e) {
@@ -1965,11 +1972,13 @@ const QuizBuilderPage = () => {
                     },
                 }).then(response => {
                     try {
-                        let jsonStr = response.text.trim();
-                        if (jsonStr.startsWith('```json')) {
-                            jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                        } else if (jsonStr.startsWith('```')) {
-                            jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                        let jsonStr = (response.text ?? '').trim();
+                        if (jsonStr.startsWith('```')) {
+                            const firstBrace = jsonStr.indexOf('{');
+                            const lastBrace = jsonStr.lastIndexOf('}');
+                            if (firstBrace !== -1 && lastBrace > firstBrace) {
+                                jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                            }
                         }
                         const result = JSON.parse(jsonStr);
                         return { index: q.index, ...result };
@@ -2326,11 +2335,13 @@ const IQTestPage = () => {
 
             let parsedJson;
             try {
-                let jsonStr = response.text.trim();
-                if (jsonStr.startsWith('```json')) {
-                    jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                } else if (jsonStr.startsWith('```')) {
-                    jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                let jsonStr = (response.text ?? '').trim();
+                if (jsonStr.startsWith('```')) {
+                    const firstBrace = jsonStr.indexOf('{');
+                    const lastBrace = jsonStr.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace > firstBrace) {
+                        jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                    }
                 }
                 parsedJson = JSON.parse(jsonStr);
             } catch (e) {
@@ -2660,11 +2671,13 @@ const MindMapPage = () => {
             
             let parsedJson;
             try {
-                let jsonStr = response.text.trim();
-                if (jsonStr.startsWith('```json')) {
-                    jsonStr = jsonStr.substring(7, jsonStr.length - 3).trim();
-                } else if (jsonStr.startsWith('```')) {
-                    jsonStr = jsonStr.substring(3, jsonStr.length - 3).trim();
+                let jsonStr = (response.text ?? '').trim();
+                if (jsonStr.startsWith('```')) {
+                    const firstBrace = jsonStr.indexOf('{');
+                    const lastBrace = jsonStr.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace > firstBrace) {
+                        jsonStr = jsonStr.substring(firstBrace, lastBrace + 1);
+                    }
                 }
                 parsedJson = JSON.parse(jsonStr);
             } catch (e) {
