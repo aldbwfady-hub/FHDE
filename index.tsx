@@ -468,52 +468,25 @@ const ChatPage: React.FC<ChatPageProps> = ({ messages, setMessages }) => {
         setIsLoading(true);
 
         try {
-            // Construct the payload with only the current message
             const parts: any[] = [];
-            if (userMessage.text) {
-                parts.push({ text: userMessage.text });
-            }
-            if (userMessage.imageFile) {
-                const base64Data = await fileToBase64(userMessage.imageFile);
+            if (imageToSend) {
+                const base64Data = await fileToBase64(imageToSend);
                 parts.push({
-                    inlineData: { mimeType: userMessage.imageFile.type, data: base64Data },
+                    inlineData: { mimeType: imageToSend.type, data: base64Data },
                 });
             }
+            if (textToSend) {
+                parts.push({ text: textToSend });
+            }
             
-            const currentMessagePayload = { role: userMessage.role, parts };
-            const contents = [currentMessagePayload];
-
-            const response = await fetch('https://n8n-tyfesdxn.us-west-1.clawcloudrun.com/webhook/ai.chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                // Sending only the current message, not the full history
-                body: JSON.stringify({ contents: contents }),
+            const response = await ai.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents: [{ parts }],
             });
 
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(`Webhook request failed with status ${response.status}: ${errorText}`);
-            }
-
-            const responseData = await response.json();
-            
-            // Handle potentially varied response formats from the new endpoint
-            let aiText = '';
-            if (responseData.text) {
-                aiText = responseData.text;
-            } else if (responseData.answer) {
-                aiText = responseData.answer;
-            } else if (responseData.message) {
-                aiText = responseData.message;
-            } else if (responseData.reply) {
-                aiText = responseData.reply;
-            } else if (responseData.choices && responseData.choices[0]?.message?.content) {
-                aiText = responseData.choices[0].message.content;
-            } else {
-                // As a fallback, stringify the whole response for debugging purposes.
-                aiText = JSON.stringify(responseData, null, 2);
+            const aiText = response.text;
+            if (!aiText) {
+                throw new Error("The model returned an empty response.");
             }
 
             const aiMessage: ChatMessage = { role: 'model', text: aiText };
